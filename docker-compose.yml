@@ -1,0 +1,19 @@
+services:
+  bridge:
+    build: .
+    image: saldeo-xero-bridge:latest
+    env_file: .env # SALDEO_API_TOKEN, XERO_CLIENT_ID, XERO_CLIENT_SECRET, BRIDGE_WEBHOOK_URL
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - bridge-state:/app/state
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: "no" # a batch job: run it from cron, n8n or a Kubernetes CronJob
+
+volumes:
+  bridge-state:

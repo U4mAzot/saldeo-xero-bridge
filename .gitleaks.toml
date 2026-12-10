@@ -1,0 +1,8 @@
+# Gitleaks configuration: default rules, plus an allowlist for the obviously fake
+# credentials used as fixtures in the test suite.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures with fake credentials"
+paths = ['''^tests/''']

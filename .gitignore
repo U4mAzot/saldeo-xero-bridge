@@ -1,0 +1,16 @@
+__pycache__/
+*.egg-info/
+.venv/
+.coverage
+coverage.xml
+test-results.xml
+dist/
+build/
+.env
+config.yaml
+state/
+*.db
+*.db-wal
+*.db-shm
+*.lock
+xero-token.json

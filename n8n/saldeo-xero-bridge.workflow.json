@@ -1,0 +1,89 @@
+{
+  "name": "Saldeo -> Xero daily sync",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Every workday 06:15",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/saldeo-xero-bridge && docker compose run --rm bridge sync --report /app/state/last-report.json"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Run saldeo-xero-bridge",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [240, 0],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.exitCode }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Problems?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "bridge@example.com",
+        "toEmail": "accounting@example.com",
+        "subject": "={{ $json.exitCode === 2 ? 'Saldeo -> Xero sync ABORTED' : 'Saldeo -> Xero sync: documents need attention' }}",
+        "emailFormat": "text",
+        "text": "={{ $json.stdout }}\n\n{{ $json.stderr }}\n\nExit code {{ $json.exitCode }}: 1 = some documents need attention (run 'saldeo-xero-bridge status'), 2 = run aborted (service down or credentials rejected), 3 = configuration or lock problem."
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Email accounting",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [720, -80]
+    }
+  ],
+  "connections": {
+    "Every workday 06:15": {
+      "main": [[{ "node": "Run saldeo-xero-bridge", "type": "main", "index": 0 }]]
+    },
+    "Run saldeo-xero-bridge": {
+      "main": [[{ "node": "Problems?", "type": "main", "index": 0 }]]
+    },
+    "Problems?": {
+      "main": [[{ "node": "Email accounting", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [{ "name": "accounting" }]
+}

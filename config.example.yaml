@@ -1,0 +1,47 @@
+# saldeo-xero-bridge configuration
+#
+# Secrets are NEVER stored in this file. Set them as environment variables:
+#   SALDEO_API_TOKEN, XERO_CLIENT_ID, XERO_CLIENT_SECRET, BRIDGE_WEBHOOK_URL (optional)
+# Relative paths are resolved against the folder that contains this file.
+
+saldeo:
+  username: api-user            # SaldeoSMART API user
+  # base_url: https://saldeo.brainshare.pl
+  # requests_per_minute: 18     # Saldeo allows 20 per minute per user
+  # correction_types: [KOREKTA, FAKTURA_KORYGUJACA, CORRECTION, CORRECTIVE]
+
+xero:
+  auth: custom_connection       # custom_connection (one org, no browser login) | refresh_token
+  status: DRAFT                 # DRAFT = an accountant approves in Xero (recommended) | AUTHORISED
+  attach_pdf: true              # attach the original file from Saldeo
+  # token_file: state/xero-token.json   # refresh_token mode only
+  # requests_per_minute: 55     # Xero allows 60 per minute per organisation
+
+fx:
+  source: nbp                   # nbp = official NBP rate from the business day before the tax point | xero
+  on_unavailable: fail          # fail = park the document | xero_rate = let Xero use its own rate
+  # max_lookback_days: 10
+
+sync:
+  months_back: 1                # scan the current month and the previous one
+  max_attempts: 5               # transient failures before a document is parked for a human
+  # amount_tolerance: "0.02"    # allowed rounding difference between net + VAT and the total
+
+notify:
+  when: failures                # failures | always | never  (webhook URL from BRIDGE_WEBHOOK_URL)
+
+companies:
+  - name: Contoso Polska Sp. z o.o.
+    saldeo_company_id: "1234"   # company program ID in Saldeo
+    xero_tenant_id: 00000000-0000-0000-0000-000000000000   # see: saldeo-xero-bridge auth
+    base_currency: EUR          # base currency of the Xero organisation
+    accounts:
+      purchase: "400"           # default expense account for bills
+      sale: "200"               # default revenue account for sales invoices
+    category_accounts:          # optional: Saldeo category -> Xero account
+      Paliwo: "449"
+    tax_types:                  # Polish VAT rate -> Xero tax type (check: saldeo-xero-bridge check)
+      purchase: {"23": INPUT23, "8": INPUT8, "5": INPUT5, "0": ZERORATEDINPUT, "zw": EXEMPTEXPENSES,
+                 "np": NONE, "oo": RRINPUT}
+      sale: {"23": OUTPUT23, "8": OUTPUT8, "5": OUTPUT5, "0": ZERORATEDOUTPUT, "zw": EXEMPTOUTPUT,
+             "np": NONE, "oo": RROUTPUT}

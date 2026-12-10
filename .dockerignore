@@ -1,0 +1,9 @@
+.git
+.github
+.venv
+tests
+state
+.env
+config.yaml
+**/__pycache__
+*.db

@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: docker build -t saldeo-xero-bridge:scan .
       - name: Trivy (fails on fixable HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: saldeo-xero-bridge:scan
           severity: HIGH,CRITICAL
@@ -89,7 +89,7 @@ jobs:
           exit-code: "1"
       - name: Trivy SARIF for the Security tab
         if: always()
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: saldeo-xero-bridge:scan
           format: sarif

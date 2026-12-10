@@ -17,8 +17,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+# OS security updates (openssl, zstd, ...) on top of the base image.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /dist/*.whl /tmp/
+# Install the app, then drop pip/setuptools (and their vendored libraries such as
+# urllib3 and msgpack): the runtime never installs packages, so they are only attack surface.
 RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl \
+    && { pip uninstall -y pip setuptools wheel || true; } \
+    && rm -rf /usr/local/lib/python3*/ensurepip /usr/local/bin/pip* \
+    && find /usr/local/lib -type d -name "setuptools*" -prune -exec rm -rf {} + \
     && useradd --uid 10001 --create-home --shell /usr/sbin/nologin bridge \
     && mkdir -p /app/state && chown -R bridge:bridge /app
 

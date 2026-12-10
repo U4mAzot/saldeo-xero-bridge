@@ -95,3 +95,4 @@ jobs:
         run: |
           docker run --rm saldeo-xero-bridge:ci --version
           docker run --rm --entrypoint id saldeo-xero-bridge:ci -u | grep -qv '^0$'  # never runs as root
+          docker run --rm --entrypoint python saldeo-xero-bridge:ci -c "import importlib.util as u, sys; sys.exit(u.find_spec('pip') is not None)"  # no pip in runtime
